@@ -1,8 +1,9 @@
-/* EN / RU language switch for the Clip Me homepage.
-   English is the text in index.html; Russian comes from window.CLIPME_RU (js/i18n-ru.js).
-   The choice is remembered in localStorage. */
+/* EN / RU / KZ language switch for the Clip Me homepage.
+   English is the text in index.html; Russian comes from window.CLIPME_RU (js/i18n-ru.js),
+   Kazakh from window.CLIPME_KK (js/i18n-kk.js). The choice is remembered in localStorage. */
 (function () {
-  var RU = window.CLIPME_RU || {};
+  var DICTS = { ru: window.CLIPME_RU || {}, kk: window.CLIPME_KK || {} };
+  var RU = {};   // dictionary of the active language
   var KEY = 'clipme-lang';
   var ATTRS = ['alt', 'placeholder', 'aria-label', 'title', 'value'];
   var SKIP = { SCRIPT: 1, STYLE: 1, NOSCRIPT: 1, TEMPLATE: 1 };
@@ -86,14 +87,16 @@
   }
 
   function setLang(l) {
-    if (l !== 'ru') l = 'en';
+    if (!DICTS[l]) l = 'en';
     try { localStorage.setItem(KEY, l); } catch (e) {}
     if (l === lang) { paintButtons(); return; }
     lang = l;
     document.documentElement.lang = l;
     if (observer) { observer.disconnect(); observer = null; }
+    restore();
+    RU = DICTS[l] || {};
     var remap = document.getElementById('ru-font-remap');
-    if (l === 'ru' && !remap) {
+    if (l !== 'en' && !remap) {
       /* the "favorit" display font has no Cyrillic: in Russian use cera for every letter so mixed
          Russian/Latin lines (product names with brand names) look consistent */
       remap = document.createElement('style');
@@ -101,15 +104,13 @@
       remap.textContent = '@font-face{font-family:favorit;src:url(fonts/cera-regular.woff2) format("woff2"),' +
         'url(fonts/cera-regular.woff) format("woff");font-style:normal;font-weight:400;font-display:swap}';
       document.head.appendChild(remap);
-    } else if (l !== 'ru' && remap) {
+    } else if (l === 'en' && remap) {
       remap.remove();
     }
-    if (l === 'ru') {
+    if (l !== 'en') {
       walk(document.body);
       document.title = RU[norm(titleOrig)] || titleOrig;
       observe();
-    } else {
-      restore();
     }
     paintButtons();
   }
